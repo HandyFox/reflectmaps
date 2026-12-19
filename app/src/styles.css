@@ -80,6 +80,13 @@ a { color: var(--accent); }
   border: 1px solid var(--border); border-radius: 8px; background: var(--bg); cursor: pointer; flex: none;
 }
 .icon-btn:hover { background: var(--bg-hover); }
+.icon-btn.on { background: var(--bg-hover); }
+.head-tools { display: flex; gap: 6px; align-items: center; }
+.settings { position: relative; }
+.settings-menu { position: absolute; z-index: 30; right: 0; top: calc(100% + 6px); width: 280px; padding: 12px; display: flex; flex-direction: column; gap: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); }
+.settings-title { font-weight: 600; font-size: 14px; }
+.settings-group { display: flex; flex-direction: column; gap: 8px; }
+.settings-label { text-transform: uppercase; letter-spacing: 0.04em; font-size: 11px; }
 .icon-btn.subtle { border-color: transparent; background: transparent; width: 28px; height: 28px; color: var(--muted); }
 .btn {
   display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 8px;

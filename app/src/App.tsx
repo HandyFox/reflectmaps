@@ -16,7 +16,8 @@ import { PlaceCard } from "./components/PlaceCard";
 import { SearchBox } from "./components/SearchBox";
 import { zoomFor } from "./format";
 import { MapController, type View } from "./map/MapController";
-import type { Flavor } from "./map/style";
+import { getLightStyle, saveLightStyle, type Flavor, type LightStyle } from "./map/style";
+import { Settings } from "./components/Settings";
 
 type Tab = "search" | "directions" | "downloads";
 type Menu = { lat: number; lon: number; x: number; y: number };
@@ -60,6 +61,7 @@ export default function App() {
   const ctrl = useRef<MapController | null>(null);
   const [tab, setTab] = useState<Tab>("search");
   const [flavor, setFlavor] = useState<Flavor>(() => (localStorage.getItem("rm.flavor") as Flavor) || "light");
+  const [lightStyle, setLightStyle] = useState<LightStyle>(getLightStyle);
   const [status, setStatus] = useState<Status | null>(null);
   const [progress, setProgress] = useState<Record<string, Progress>>({});
   const [place, setPlace] = useState<Hit | null>(null);
@@ -207,6 +209,11 @@ export default function App() {
     localStorage.setItem("rm.flavor", flavor);
     document.documentElement.dataset.theme = flavor;
   }, [flavor]);
+
+  useEffect(() => {
+    saveLightStyle(lightStyle);
+    ctrl.current?.setLightStyle(lightStyle);
+  }, [lightStyle]);
 
   useEffect(() => {
     ctrl.current?.showPlace(tab === "search" ? place : null);
@@ -460,13 +467,16 @@ export default function App() {
             <img src="/logo.svg" alt="" width={26} height={26} />
             <span>ReflectMaps</span>
           </div>
-          <button
-            className="icon-btn"
-            title={flavor === "light" ? "Dark map" : "Light map"}
-            onClick={() => setFlavor(flavor === "light" ? "dark" : "light")}
-          >
-            {flavor === "light" ? <MoonIcon /> : <SunIcon />}
-          </button>
+          <div className="head-tools">
+            <button
+              className="icon-btn"
+              title={flavor === "light" ? "Dark map" : "Light map"}
+              onClick={() => setFlavor(flavor === "light" ? "dark" : "light")}
+            >
+              {flavor === "light" ? <MoonIcon /> : <SunIcon />}
+            </button>
+            <Settings flavor={flavor} setFlavor={setFlavor} lightStyle={lightStyle} setLightStyle={setLightStyle} />
+          </div>
         </header>
         <nav className="tabs">
           <button className={tab === "search" ? "on" : ""} onClick={() => setTab("search")}>

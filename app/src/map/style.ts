@@ -3,6 +3,28 @@ import type { ExpressionSpecification, LayerSpecification, Map as MapLibreMap, S
 
 export type Flavor = "light" | "dark";
 
+/**
+ * Which look the light map uses: "atlas" (bold colored roads, the default)
+ * or "classic" (the soft Protomaps colors). Chosen in Settings and kept
+ * between visits; printing uses the same choice.
+ */
+export type LightStyle = "atlas" | "classic";
+const LIGHT_STYLE_KEY = "rm.lightStyle";
+export function getLightStyle(): LightStyle {
+  try {
+    return localStorage.getItem(LIGHT_STYLE_KEY) === "classic" ? "classic" : "atlas";
+  } catch {
+    return "atlas";
+  }
+}
+export function saveLightStyle(s: LightStyle) {
+  try {
+    localStorage.setItem(LIGHT_STYLE_KEY, s);
+  } catch {
+    // Storage unavailable: the choice lasts until the app closes.
+  }
+}
+
 /** Bumped after a map pack is installed so MapLibre drops cached empty tiles. */
 let tileVersion = 0;
 export function bumpTileVersion() {
@@ -18,7 +40,7 @@ export const ATTRIBUTION =
   '<a href="https://protomaps.com">Protomaps</a> · <a href="https://overturemaps.org">Overture Maps</a>';
 
 /*
- * The light map is a road-atlas look in the spirit of Microsoft Streets &
+ * The "atlas" light map is a road-atlas look in the spirit of Microsoft Streets &
  * Trips: cream land, bold red-orange freeways, gold main roads and white
  * streets, every road with a dark edge so it stands off the background.
  * Change the colors here; ROAD_WIDTH below sets how thick each class is.
@@ -157,11 +179,12 @@ const MAJOR_EDGE: ExpressionSpecification = ["match", ["get", "kind_detail"], "t
 /** Edges (casings) are drawn this much thicker too. */
 const EDGE_WIDTH = 1.5;
 
-export function buildStyle(flavor: Flavor): StyleSpecification {
+export function buildStyle(flavor: Flavor, light: LightStyle = getLightStyle()): StyleSpecification {
   const assets = `${window.location.origin}/basemaps-assets`;
-  const palette = flavor === "light" ? ROAD_ATLAS : namedFlavor(flavor);
+  const atlas = flavor === "light" && light === "atlas";
+  const palette = atlas ? ROAD_ATLAS : namedFlavor(flavor);
   let ls = layers("protomaps", palette, { lang: "en" });
-  if (flavor === "light") ls = ls.map(boldRoads);
+  if (atlas) ls = ls.map(boldRoads);
   ls = ls.map(shields);
   return {
     version: 8,

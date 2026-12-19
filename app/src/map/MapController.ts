@@ -7,7 +7,7 @@ import maplibregl, {
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { FeatureCollection } from "geojson";
 import { api, type Bbox, type Hit, type RouteOption } from "../api";
-import { buildStyle, bumpTileVersion, installShields, type Flavor } from "./style";
+import { buildStyle, bumpTileVersion, getLightStyle, installShields, type Flavor, type LightStyle } from "./style";
 
 let protocolAdded = false;
 function addTileProtocol() {
@@ -47,6 +47,7 @@ function pinElement(cls: string, text = ""): HTMLElement {
 export class MapController {
   map: maplibregl.Map;
   private flavor: Flavor;
+  private light: LightStyle = getLightStyle();
   private routes: RouteOption[] = [];
   private selected = 0;
   private point: [number, number] | null = null;
@@ -69,7 +70,7 @@ export class MapController {
     this.flavor = flavor;
     this.map = new maplibregl.Map({
       container: el,
-      style: buildStyle(flavor),
+      style: buildStyle(flavor, this.light),
       center: view.center,
       zoom: view.zoom,
       attributionControl: { compact: true },
@@ -341,7 +342,14 @@ export class MapController {
   setFlavor(f: Flavor) {
     if (f === this.flavor) return;
     this.flavor = f;
-    this.map.setStyle(buildStyle(f), { diff: false });
+    this.map.setStyle(buildStyle(f, this.light), { diff: false });
+  }
+
+  /** Switches the light map between the road-atlas and classic looks. */
+  setLightStyle(l: LightStyle) {
+    if (l === this.light) return;
+    this.light = l;
+    if (this.flavor === "light") this.map.setStyle(buildStyle(this.flavor, l), { diff: false });
   }
 
   setRoutes(routes: RouteOption[], selected: number) {

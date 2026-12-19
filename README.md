@@ -57,8 +57,10 @@ state lines when all the directions packs come from the same release.
 
 ## What it does
 
-- **Map**: street map with light and dark styles, offline from the first
-  launch (a world overview ships in the installer; states add full detail).
+- **Map**: street map, offline from the first launch (a world overview ships
+  in the installer; states add full detail). Pick a style in **Settings**
+  (gear button): *Road atlas* (bold colored roads and route shields, the
+  default), *Classic* (soft colors) or *Dark*. Printing uses the same style.
 - **Search**: businesses, addresses, streets, cities, counties, ZIP codes and
   coordinates, with autocomplete, typo tolerance and ranking by distance from
   the map view. Category words ("coffee", "gas", "pharmacy") find the nearest
