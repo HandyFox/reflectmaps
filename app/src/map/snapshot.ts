@@ -1,6 +1,6 @@
 import maplibregl, { type LngLatBoundsLike } from "maplibre-gl";
 import type { FeatureCollection } from "geojson";
-import { buildStyle } from "./style";
+import { buildStyle, installShields } from "./style";
 
 export type SnapshotPin = { lon: number; lat: number; label: string; color: string };
 
@@ -52,6 +52,7 @@ export function renderSnapshot(o: SnapshotOptions): Promise<Snapshot> {
     zoom: o.zoom ?? 4,
     bearing: o.bearing ?? 0,
   });
+  installShields(map);
   if (o.bounds) {
     const p = o.padding ?? 40;
     map.fitBounds(o.bounds as LngLatBoundsLike, { padding: p, maxZoom: 16, animate: false });

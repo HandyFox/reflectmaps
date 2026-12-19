@@ -7,7 +7,7 @@ import maplibregl, {
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { FeatureCollection } from "geojson";
 import { api, type Bbox, type Hit, type RouteOption } from "../api";
-import { buildStyle, bumpTileVersion, type Flavor } from "./style";
+import { buildStyle, bumpTileVersion, installShields, type Flavor } from "./style";
 
 let protocolAdded = false;
 function addTileProtocol() {
@@ -75,6 +75,7 @@ export class MapController {
       attributionControl: { compact: true },
       maxPitch: 60,
     });
+    installShields(this.map);
     this.map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
     this.map.addControl(new maplibregl.ScaleControl({ unit: "imperial", maxWidth: 120 }), "bottom-left");
     this.map.on("style.load", () => this.addOverlays());
